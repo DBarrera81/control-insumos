@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<!-- Control de Insumos FR01 – versión con cámara en vivo (página única generada a partir del proyecto Apps Script). -->
+  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Control de Insumos – FR01</title>
+  <style>
+  :root{
+    --verde:#2f6b30; --verde-osc:#1e4d1f; --verde-cla:#e8f3e8; --verde-med:#4a8a3d;
+    --gris:#5f6b63; --borde:#d6e2d6; --fondo:#f4f7f4; --rojo:#b3261e; --rojo-cla:#fdecea;
+    --ambar:#8a5a00; --ambar-cla:#fff4d6; --radio:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--fondo);color:#1d2a1f;
+    font-family:"Open Sans",Calibri,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px}
+  .hidden{display:none!important}
+  .topbar{position:sticky;top:0;z-index:20;background:var(--verde);color:#fff;display:flex;
+    align-items:center;justify-content:space-between;padding:8px 16px;box-shadow:0 2px 6px rgba(0,0,0,.15);flex-wrap:wrap;gap:8px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand img{height:38px;background:#fff;border-radius:6px;padding:3px 6px}
+  .brand-title{font-weight:700;font-size:18px}
+  .brand-sub{font-size:12px;opacity:.85}
+  .tabs{display:flex;gap:6px}
+  .tab{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;padding:8px 16px;border-radius:999px;font-size:15px;cursor:pointer}
+  .tab.active{background:#fff;color:var(--verde);font-weight:700}
+  main{max-width:1200px;margin:0 auto;padding:16px}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:var(--radio);padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .center{text-align:center}
+  h2{font-size:20px;margin:0;color:var(--verde-osc)}
+  h3{margin:0 0 10px;color:var(--verde-osc)}
+  .step-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .step-head.between{justify-content:space-between}
+  .step-num{background:var(--verde);color:#fff;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:700;color:var(--gris);margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px}
+  .readonly{background:var(--verde-cla);border:1px solid var(--borde);border-radius:8px;padding:12px;font-weight:600;min-height:48px}
+  select,input[type=text],input[type=number],input[type=search],textarea{width:100%;font:inherit;padding:12px;border:1.5px solid var(--borde);border-radius:8px;background:#fff;min-height:48px}
+  select:focus,input:focus,textarea:focus{outline:none;border-color:var(--verde-med);box-shadow:0 0 0 3px rgba(74,138,61,.2)}
+  .btn{font:inherit;border:none;border-radius:10px;padding:12px 18px;cursor:pointer;font-weight:700;min-height:48px;transition:transform .05s,opacity .2s}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:var(--verde);color:#fff}
+  .btn-primary:hover:not(:disabled){background:var(--verde-osc)}
+  .btn-secondary{background:var(--verde-cla);color:var(--verde-osc);border:1.5px solid var(--verde-med)}
+  .btn-ghost{background:transparent;color:var(--rojo);border:1.5px solid #e3b5b1}
+  .btn-danger{background:var(--rojo);color:#fff}
+  .btn-xl{width:100%;font-size:18px;min-height:58px}
+  .btn-lg{font-size:17px;min-height:54px}
+  .btn-sm{min-height:38px;padding:8px 12px;font-size:14px}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .btn-row.right{justify-content:flex-end}
+  .control-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{background:var(--verde-cla);border:1px solid var(--borde);border-radius:999px;padding:5px 11px;font-size:14px}
+  .chip-id{background:#fff}
+  .layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .layout>.card{margin-bottom:0;min-width:0}
+  .scan-input{display:flex;gap:8px}
+  .scan-input input{flex:1;min-width:0;font-family:Consolas,"Courier New",monospace;font-size:17px}
+  .cam-actions{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+  .cam-actions select{flex:1;min-width:150px}
+  .reader{width:100%;max-width:520px;margin:0 auto 10px;border-radius:10px;overflow:hidden;border:2px solid var(--verde-med)}
+  .result{border-radius:10px;padding:14px;margin-top:10px;border:2px solid}
+  .result.ok{border-color:var(--verde-med);background:#f3faf2}
+  .result.warn{border-color:#e0b000;background:var(--ambar-cla)}
+  .result.error{border-color:var(--rojo);background:var(--rojo-cla)}
+  .result-title{font-weight:800;font-size:17px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .result.ok .result-title{color:var(--verde-osc)} .result.error .result-title{color:var(--rojo)} .result.warn .result-title{color:var(--ambar)}
+  .kv{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;font-size:14.5px;margin-bottom:10px}
+  .kv dt{color:var(--gris);font-weight:700}
+  .kv dd{margin:0;word-break:break-all}
+  .qr-text{font-family:Consolas,monospace;font-size:13px}
+  .alert{border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14.5px}
+  .alert-error{background:var(--rojo-cla);color:var(--rojo);border:1px solid #f1b8b3}
+  .alert-warn{background:var(--ambar-cla);color:var(--ambar);border:1px solid #f0d27a}
+  .qty-row{display:flex;gap:8px;align-items:stretch}
+  .qty-row input{font-size:22px;font-weight:700;text-align:center;max-width:180px}
+  .cands{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:300px;overflow:auto}
+  .cand{display:block;text-align:left;background:#fff;border:1.5px solid var(--borde);border-radius:8px;padding:10px;cursor:pointer;font:inherit}
+  .cand:hover{border-color:var(--verde-med);background:#f3faf2}
+  .cand b{color:var(--verde-osc)}
+  .table-wrap{overflow-x:auto}
+  table.items{width:100%;border-collapse:collapse;font-size:14px}
+  table.items th{background:var(--verde);color:#fff;text-align:left;padding:8px;font-size:12.5px;text-transform:uppercase}
+  table.items td{border-bottom:1px solid var(--borde);padding:8px;vertical-align:top}
+  table.items tr.flash td{animation:flash 1.2s}
+  @keyframes flash{from{background:#cfeecb}to{background:transparent}}
+  .num{text-align:right}
+  .tiny{font-size:12px;color:var(--gris)}
+  .mono{font-family:Consolas,monospace;word-break:break-all}
+  .row-actions{display:flex;gap:4px}
+  .icon-btn{border:1px solid var(--borde);background:#fff;border-radius:8px;width:38px;height:38px;cursor:pointer;font-size:16px}
+  .badge{background:var(--verde);color:#fff;border-radius:999px;padding:2px 10px;font-size:14px;vertical-align:middle}
+  .tag-sinid{background:var(--ambar-cla);color:var(--ambar);border:1px solid #f0d27a;border-radius:6px;padding:0 5px;font-size:11px;font-weight:700}
+  .total{text-align:right;font-size:16px;margin:10px 0}
+  .empty{color:var(--gris);text-align:center;padding:20px;border:1.5px dashed var(--borde);border-radius:10px;margin-bottom:12px}
+  .ok-icon{width:70px;height:70px;border-radius:50%;background:var(--verde);color:#fff;font-size:38px;display:flex;align-items:center;justify-content:center;margin:6px auto 10px}
+  .err-title{color:var(--rojo)}
+  .muted{color:var(--gris)} .small{font-size:13px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;padding:13px 20px;border-radius:10px;color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+  .toast.ok{background:var(--verde)} .toast.error{background:var(--rojo)} .toast.warn{background:#a06800}
+  .overlay{position:fixed;inset:0;background:rgba(255,255,255,.85);z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;color:var(--verde-osc)}
+  .spinner{width:44px;height:44px;border:5px solid var(--verde-cla);border-top-color:var(--verde);border-radius:50%;animation:spin .9s linear infinite;margin:10px auto}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:70;display:flex;align-items:center;justify-content:center;padding:14px}
+  .modal-box{background:#fff;border-radius:14px;padding:20px;max-width:480px;width:100%;max-height:90vh;overflow:auto}
+  .hist-item{border:1px solid var(--borde);border-radius:10px;padding:12px;margin:10px 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+  .hist-item .meta{font-size:14px}
+  #filtroHist{margin-bottom:6px}
+  .flash-ok{animation:okflash .6s}
+  @keyframes okflash{0%{box-shadow:0 0 0 0 rgba(74,138,61,.7)}100%{box-shadow:0 0 0 18px rgba(74,138,61,0)}}
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr}
+    .grid2{grid-template-columns:1fr 1fr}
+    .kv{grid-template-columns:120px 1fr}
+  }
+  @media (max-width:480px){
+    main{padding:10px}
+    table.items th:nth-child(4),table.items td:nth-child(4){display:none}
+    table.items td,table.items th{padding:6px 4px}
+    .grid2{grid-template-columns:1fr}
+    .brand-sub{display:none}
+    .card{padding:14px}
+  }
+
+  /* ---- v2: usuarios, estados y firmas ---- */
+  .userbox{display:flex;align-items:center;gap:8px}
+  .user-info{font-size:12px;line-height:1.2;text-align:right}
+  .user-info span{opacity:.85;font-size:11px}
+  .btn-top{background:#fff;color:var(--verde);border:none;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;font:inherit;font-size:14px}
+  .badge-w{background:#fff;color:var(--verde);border-radius:999px;padding:0 7px;font-size:12px;margin-left:4px}
+  .tab.active .badge-w{background:var(--verde);color:#fff}
+  .narrow{max-width:460px;margin:20px auto}
+  .code-input{font-size:28px!important;letter-spacing:8px;text-align:center;font-weight:700}
+  .alert-ok{background:var(--verde-cla);color:var(--verde-osc);border:1px solid var(--borde)}
+  .st{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;border:1px solid}
+  .st-ok{background:#e3f4e1;color:#1e4d1f;border-color:#9fd19a}
+  .st-pend{background:var(--ambar-cla);color:var(--ambar);border-color:#f0d27a}
+  .st-err{background:var(--rojo-cla);color:var(--rojo);border-color:#f1b8b3}
+  .st-otro{background:#eee;color:#555;border-color:#ccc}
+  .filtros{display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+  .filtros input{flex:2;min-width:200px}.filtros select{flex:1;min-width:160px}
+  .hist-item{cursor:pointer}
+  .hist-item:hover{border-color:var(--verde-med);background:#f8fcf7}
+  .firmas-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .fbox{border:1px solid var(--borde);border-radius:10px;padding:10px;text-align:center;font-size:14px}
+  .fbox.rech{border-color:#f1b8b3;background:var(--rojo-cla)}
+  .ftit{font-weight:700;color:var(--gris);font-size:12px;text-transform:uppercase;margin-bottom:6px}
+  .fimg{display:block;width:100%;max-width:240px;height:80px;object-fit:contain;margin:0 auto 4px;border-bottom:1px solid #999}
+  .fimg.vacia{display:flex;align-items:center;justify-content:center;color:var(--gris);font-style:italic}
+  .fnom{font-weight:700}
+  .sign-panel{border:2px solid var(--verde-med);border-radius:12px;padding:14px;margin-top:14px;background:#f8fcf7}
+  .firma-box{position:relative;border:2px dashed var(--verde-med);border-radius:10px;background:#fff;margin:6px 0}
+  .firma-box canvas{display:block;width:100%;height:auto;aspect-ratio:3/1;touch-action:none;cursor:crosshair}
+  .firma-linea{position:absolute;left:8%;right:8%;bottom:22%;border-bottom:1px solid #bbb;pointer-events:none}
+  .firma-ayuda{position:absolute;left:10px;top:8px;color:#aaa;font-size:13px;pointer-events:none}
+  .firma-borrar{position:absolute;right:6px;top:6px;border:1px solid var(--borde);background:#fff;border-radius:6px;padding:4px 10px;font-size:13px;cursor:pointer}
+  @media (max-width:700px){ .firmas-grid{grid-template-columns:1fr} .user-info{display:none!important} }
+  .btn-foto{display:inline-flex;align-items:center;justify-content:center;flex:1;min-width:160px}
+  #btnCamara{flex:1;min-width:160px}
+</style>
+
+  <script>
+  /* ====== CONFIGURACIÓN: URL de la Web App de Apps Script (termina en /exec) ====== */
+  window.API_URL = 'https://script.google.com/macros/s/AKfycbwepxmzTf7qF1W4l9q-eHRxzJs2od790kndYNJ-3RS0MFGJtJucZhXAR4aqZTCr_JS0/exec';
+  window.URL_FRONTEND = '';
+</script>
+  <script>
+/* =====================================================================
+ *  PUENTE DE CONEXIÓN – Api.html
+ *  Dentro de Apps Script se usa google.script.run (nativo).
+ *  En la versión publicada fuera de Apps Script (cámara en vivo) se define window.API_URL
+ *  y este puente reemplaza google.script.run por llamadas fetch a la API JSON (doPost).
+ * ===================================================================== */
+(function () {
+  if (!window.API_URL || (window.google && window.google.script && window.google.script.run)) return;
+  function nuevoRunner() {
+    var ok = function () {}, mal = function () {};
+    var base = {
+      withSuccessHandler: function (f) { ok = f; return proxy; },
+      withFailureHandler: function (f) { mal = f; return proxy; }
+    };
+    var proxy = new Proxy(base, {
+      get: function (obj, fn) {
+        if (fn in obj) return obj[fn];
+        return function () {
+          var args = Array.prototype.slice.call(arguments);
+          fetch(window.API_URL, {
+            method: 'POST', redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // evita la verificación CORS previa
+            body: JSON.stringify({ fn: fn, args: args })
+          }).then(function (r) {
+            if (!r.ok) throw new Error('El servidor respondió ' + r.status);
+            return r.json();
+          }).then(function (res) {
+            if (res && res.ok) ok(res.data); else mal(new Error((res && res.error) || 'Respuesta inválida del servidor.'));
+          }).catch(function (e) {
+            mal(new Error((e && e.message && /fetch|network/i.test(e.message)) ? 'NetworkError: sin conexión con el servidor (' + e.message + ')' : (e && e.message) || String(e)));
+          });
+        };
+      }
+    });
+    return proxy;
+  }
+  window.google = window.google || {};
+  window.google.script = { get run() { return nuevoRunner(); } };
+})();
+</script>
+
+  <!-- Librería de lectura QR (html5-qrcode, licencia Apache 2.0) -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img id="logoTop" alt="FRIMSA">
+      <div>
+        <div class="brand-title">Control de Insumos</div>
+        <div class="brand-sub">FR01 · Trazabilidad</div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab hidden" data-view="registro" id="tabRegistro">Registrar</button>
+      <button class="tab hidden" data-view="pendientes" id="tabPendientes">Firmas <span class="badge-w hidden" id="contPend">0</span></button>
+      <button class="tab" data-view="consulta" id="tabConsulta">Consulta</button>
+    </nav>
+    <div class="userbox">
+      <span id="userInfo" class="user-info hidden"></span>
+      <button class="btn-top" id="btnIngresar">Ingresar</button>
+      <button class="btn-top hidden" id="btnSalir">Salir</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <main>
+    <!-- ======== CARGA ======== -->
+    <section id="vistaCarga" class="card center">
+      <div class="spinner"></div>
+      <p id="cargaTexto">Cargando…</p>
+    </section>
+
+    <!-- ======== ERROR GENERAL ======== -->
+    <section id="vistaError" class="card hidden">
+      <h2 class="err-title">No se pudo iniciar la aplicación</h2>
+      <p id="errorTexto"></p>
+      <button class="btn btn-primary" onclick="location.reload()">Reintentar</button>
+    </section>
+
+    <!-- ======== INGRESO ======== -->
+    <section id="vistaIngreso" class="card narrow hidden">
+      <h2>Ingresar</h2>
+      <p class="muted small">Solo pueden ingresar los correos autorizados. La consulta de registros es libre y no requiere ingreso.</p>
+      <div id="paso1">
+        <div class="field">
+          <label for="inEmail">Correo electrónico</label>
+          <input id="inEmail" type="email" inputmode="email" autocomplete="email" placeholder="nombre@empresa.com">
+        </div>
+        <div class="field hidden" id="campoPin">
+          <label for="inPin">PIN</label>
+          <input id="inPin" type="password" inputmode="numeric" autocomplete="current-password">
+        </div>
+        <button class="btn btn-primary btn-xl" id="btnPedirCodigo">Recibir código por correo</button>
+      </div>
+      <div id="paso2" class="hidden">
+        <p id="msgCodigo" class="alert alert-ok"></p>
+        <div class="field">
+          <label for="inCodigo">Código de 6 dígitos</label>
+          <input id="inCodigo" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" class="code-input" placeholder="000000">
+        </div>
+        <button class="btn btn-primary btn-xl" id="btnValidarCodigo">Ingresar</button>
+        <div class="btn-row"><button class="btn btn-ghost btn-sm" id="btnOtroCorreo">Usar otro correo</button>
+          <button class="btn btn-secondary btn-sm" id="btnReenviar">Reenviar código</button></div>
+      </div>
+      <div id="errIngreso" class="alert alert-error hidden"></div>
+    </section>
+
+    <!-- ======== ETAPA 1: DATOS INICIALES ======== -->
+    <section id="vistaInicio" class="card hidden">
+      <div class="step-head"><span class="step-num">1</span><h2>Datos iniciales del control</h2></div>
+      <div class="grid2">
+        <div class="field"><label>Fecha</label><div class="readonly" id="inFecha">—</div></div>
+        <div class="field"><label>Hora de inicio</label><div class="readonly" id="inHora">—</div></div>
+        <div class="field">
+          <label for="selTurno">Turno *</label>
+          <select id="selTurno"><option value="">Seleccionar…</option></select>
+        </div>
+        <div class="field">
+          <label for="selSector">Sector *</label>
+          <select id="selSector"><option value="">Seleccionar…</option></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Responsable del control</label>
+        <div class="readonly" id="inUsuario">—</div>
+      </div>
+      <button id="btnIniciar" class="btn btn-primary btn-xl" disabled>Iniciar control y habilitar lector</button>
+    </section>
+
+    <!-- ======== ETAPAS 2 y 3: LECTURA + CANTIDADES ======== -->
+    <section id="vistaControl" class="hidden">
+      <div class="card control-head">
+        <div class="chips">
+          <span class="chip">📅 <b id="cFecha"></b></span>
+          <span class="chip">🕒 <b id="cHora"></b></span>
+          <span class="chip">Turno: <b id="cTurno"></b></span>
+          <span class="chip">Sector: <b id="cSector"></b></span>
+          <span class="chip">👤 <b id="cUsuario"></b></span>
+          <span class="chip chip-id">ID: <b id="cId"></b></span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btnCancelarControl">Cancelar control</button>
+      </div>
+
+      <div class="layout">
+        <div class="card">
+          <div class="step-head"><span class="step-num">2</span><h2>Lectura de código QR</h2></div>
+          <div class="scan-input">
+            <input id="qrInput" type="text" inputmode="text" autocomplete="off" autocorrect="off"
+                   autocapitalize="off" spellcheck="false"
+                   placeholder="Leer con lector o escribir el código y presionar Enter">
+            <button class="btn btn-primary" id="btnBuscar">Buscar</button>
+          </div>
+          <div class="cam-actions">
+            <label class="btn btn-primary btn-lg btn-foto" for="inFoto">📸 Foto del QR</label>
+            <input id="inFoto" type="file" accept="image/*" capture="environment" class="hidden">
+            <button class="btn btn-secondary btn-lg" id="btnCamara">🎥 Cámara en vivo</button>
+            <select id="selCamara" class="hidden"></select>
+          </div>
+          <div id="avisoCamara" class="alert alert-ok hidden">🎥 Para leer con la <b>cámara en vivo</b>, abrí la <a id="linkFrontend" target="_blank" rel="noopener">versión con cámara</a>.</div>
+          <div id="lectorCamara" class="reader hidden"></div>
+          <div id="lectorArchivo" class="hidden"></div>
+          <div id="resultado" class="hidden"></div>
+        </div>
+
+        <div class="card">
+          <div class="step-head"><span class="step-num">3</span><h2>Insumos del control <span class="badge" id="contItems">0</span></h2></div>
+          <div id="listaVacia" class="empty">Todavía no hay insumos leídos.</div>
+          <div class="table-wrap">
+            <table id="tablaItems" class="items hidden">
+              <thead><tr><th>#</th><th>Insumo</th><th>Proveedor</th><th>Lote</th><th class="num">Cant.</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="total hidden" id="totalBox">Total unidades: <b id="totalUnidades">0</b></div>
+          <div class="field">
+            <label for="txtObs">Observaciones</label>
+            <textarea id="txtObs" rows="2" maxlength="1000" placeholder="Opcional"></textarea>
+          </div>
+          <button id="btnConfirmar" class="btn btn-primary btn-xl" disabled>Firmar y confirmar control</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== CONFIRMADO (pendiente de firmas) ======== -->
+    <section id="vistaFin" class="card hidden center">
+      <div class="ok-icon">✔</div>
+      <h2>Control registrado y firmado</h2>
+      <p id="finTexto"></p>
+      <div class="alert alert-warn">El informe FR01 se genera cuando el <b>supervisor del sector</b> firma y <b>Calidad</b> verifica el registro.</div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-lg" id="btnNuevo">Nuevo control</button>
+      </div>
+    </section>
+
+    <!-- ======== PENDIENTES DE FIRMA ======== -->
+    <section id="vistaPendientes" class="card hidden">
+      <div class="step-head between">
+        <h2>Controles pendientes de mi firma</h2>
+        <button class="btn btn-secondary btn-sm" id="btnRefrescarPend">Actualizar</button>
+      </div>
+      <div id="pendLista"><div class="empty">Cargando…</div></div>
+    </section>
+
+    <!-- ======== CONSULTA (acceso libre) ======== -->
+    <section id="vistaConsulta" class="card hidden">
+      <div class="step-head between">
+        <h2>Consulta de controles</h2>
+        <button class="btn btn-secondary btn-sm" id="btnRefrescarHist">Actualizar</button>
+      </div>
+      <div class="filtros">
+        <input id="filtroHist" type="search" placeholder="Filtrar por fecha, sector, responsable, proveedor o ID">
+        <select id="filtroEstado"><option value="">Todos los estados</option></select>
+      </div>
+      <div id="histLista"><div class="empty">Cargando…</div></div>
+    </section>
+
+    <!-- ======== DETALLE DE CONTROL (consulta / firma) ======== -->
+    <section id="vistaDetalle" class="card hidden">
+      <div class="step-head between">
+        <h2>Control <span id="detId" class="mono"></span></h2>
+        <button class="btn btn-secondary btn-sm" id="btnVolverDetalle">← Volver</button>
+      </div>
+      <div id="detCuerpo"></div>
+      <div id="detAcciones"></div>
+    </section>
+  </main>
+
+  <!-- Modal genérico -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <h3 id="modalTitulo"></h3>
+      <div id="modalCuerpo"></div>
+      <div class="btn-row right" id="modalBotones"></div>
+    </div>
+  </div>
+
+  <div id="bloqueo" class="overlay hidden"><div class="spinner"></div><p id="bloqueoTexto">Guardando…</p></div>
+
+  <script>
+window.LOGO_FRIMSA = 'data:image/png;base64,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';
+</script>
+
+  <script>
+/* =====================================================================
+ *  PANEL DE FIRMA (dedo, lápiz o mouse) – Firma.html
+ *  crearPadFirma(contenedor) -> { vacio(), imagen(), limpiar() }
+ * ===================================================================== */
+function crearPadFirma(cont) {
+  cont.innerHTML = '<div class="firma-box"><canvas width="480" height="160"></canvas>' +
+    '<div class="firma-linea"></div><span class="firma-ayuda">Firmá aquí</span>' +
+    '<button type="button" class="firma-borrar">Borrar</button></div>';
+  var cv = cont.querySelector('canvas'), ctx = cv.getContext('2d');
+  var dibujando = false, trazos = 0, ultimo = null;
+  ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b2a6b';
+  function pos(e) {
+    var r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height };
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); dibujando = true; ultimo = pos(e); trazos++;
+    cont.querySelector('.firma-ayuda').style.display = 'none';
+    try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!dibujando) return; e.preventDefault();
+    var p = pos(e);
+    ctx.beginPath(); ctx.moveTo(ultimo.x, ultimo.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    ultimo = p;
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+    cv.addEventListener(ev, function () { dibujando = false; });
+  });
+  function limpiar() {
+    ctx.clearRect(0, 0, cv.width, cv.height); trazos = 0;
+    cont.querySelector('.firma-ayuda').style.display = '';
+  }
+  cont.querySelector('.firma-borrar').onclick = limpiar;
+  return {
+    vacio: function () { return trazos === 0; },
+    imagen: function () { return cv.toDataURL('image/png'); },
+    limpiar: limpiar
+  };
+}
+</script>
+
+  <script>
+/* =====================================================================
+ *  INFORME FR01 – CONTROL DE INSUMOS (HTML descargable, A4)
+ *  Reproduce la estructura del formulario FR 01-M TRAZ-CAP 11.
+ *  El archivo es autónomo: incluye logo y estilos, no depende de las planillas.
+ * ===================================================================== */
+function nombreInforme(d) {
+  var f = String(d.fecha || '').split('/');
+  var fecha = f.length === 3 ? f[2] + f[1] + f[0] : 'SINFECHA';
+  return 'FR01_CONTROL_INSUMOS_' + fecha + '_' + String(d.idControl).replace(/[^\w\-]/g, '') + '.html';
+}
+
+function construirInforme(d, opts) {
+  opts = opts || {};
+  function e(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function n(x) { return Number(x).toLocaleString('es-AR', { maximumFractionDigits: 2 }); }
+  var form = d.formulario || { manual: 'MANUAL DE TRAZABILIDAD', codigo: 'FR 01-M TRAZ-CAP 11/VERSIÓN 19', titulo: 'CONTROL DE INSUMOS EN SECTORES PRODUCTIVOS' };
+  var logo = window.LOGO_FRIMSA || '';
+  var items = d.items || [];
+  var total = items.reduce(function (a, it) { return a + (Number(it.cantidad) || 0); }, 0);
+
+  // proveedores identificados (resumen)
+  var provs = {}, ordenProv = [];
+  items.forEach(function (it) {
+    var k = (it.idProveedor || '') + '|' + it.proveedor;
+    if (!provs[k]) { provs[k] = { id: it.idProveedor, nombre: it.proveedor, origen: it.origenProveedor, items: 0, unidades: 0 }; ordenProv.push(k); }
+    provs[k].items++; provs[k].unidades += Number(it.cantidad) || 0;
+  });
+
+  var filas = items.map(function (it, i) {
+    var sinId = /sin id/i.test(it.origenProveedor || '');
+    return '<tr>' +
+      '<td class="c">' + (i + 1) + '</td>' +
+      '<td><b>' + e(it.descripcion) + '</b><div class="sub">Material ' + e(it.material) + (it.loteInterno ? ' · Lote int. ' + e(it.loteInterno) : '') + '</div></td>' +
+      '<td class="c big">' + n(it.cantidad) + '</td>' +
+      '<td>' + e(it.proveedor) + '<div class="sub">' + (it.idProveedor ? 'ID ' + e(it.idProveedor) : '') + (sinId ? ' <span class="sinid">SIN ID</span>' : '') + '</div></td>' +
+      '<td><b>' + e(it.loteProveedor || '—') + '</b><div class="sub">Ingreso ' + e(it.fechaIngreso || '—') + '</div></td>' +
+      '<td class="qr">' + e(it.qr) + '</td>' +
+      '</tr>';
+  }).join('');
+  // filas vacías para mantener el aspecto del formulario cuando hay pocos ítems
+  for (var k = items.length; k < 8; k++) filas += '<tr class="vacia"><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+
+  var tablaProv = ordenProv.map(function (k) {
+    var p = provs[k];
+    return '<tr><td>' + e(p.id || '—') + '</td><td>' + e(p.nombre) + '</td><td class="c">' + p.items + '</td><td class="c">' + n(p.unidades) + '</td><td class="sub2">' + e(p.origen || '') + '</td></tr>';
+  }).join('');
+
+  var obs = String(d.observaciones || '').trim();
+  var fr = d.firmas || {};
+  function celdaFirma(f, rol) {
+    f = f || {};
+    return '<td><div class="fimg">' + (f.imagen ? '<img src="' + e(f.imagen) + '" alt="firma">' : '') + '</div>' +
+      '<div class="raya">FIRMA Y ACLARACIÓN<br>' + rol + '</div>' +
+      '<div class="nombre">' + e(f.nombre || '') + '</div><div class="ffecha">' + e(f.fecha || '') + '</div></td>';
+  }
+
+  return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+  '<title>FR01 – Control de insumos – ' + e(d.fecha) + ' – ' + e(d.idControl) + '</title>' +
+  '<style>' +
+  '@page{size:A4;margin:12mm 10mm 12mm 14mm}' +
+  '*{box-sizing:border-box}' +
+  'body{margin:0;background:#e9ecea;font-family:"Open Sans",Calibri,Arial,sans-serif;color:#000;font-size:10.5pt}' +
+  '.hoja{width:210mm;min-height:297mm;margin:10px auto;background:#fff;padding:12mm 10mm 12mm 14mm;box-shadow:0 0 6px rgba(0,0,0,.2)}' +
+  'table{border-collapse:collapse;width:100%}' +
+  '.enc td{border:1px solid #000;text-align:center;vertical-align:middle;padding:6px}' +
+  '.enc .logo img{max-width:52mm;max-height:24mm}' +
+  '.enc .manual{font-size:14pt;font-weight:700;width:32%}' +
+  '.enc .codigo{font-size:12pt;font-weight:700;width:40%}' +
+  '.enc .codigo .pag{font-size:8pt;font-weight:400;display:block;margin-top:3px}' +
+  '.enc .titulo{font-size:14pt;font-weight:700;padding:8px}' +
+  '.instr{border:1px solid #000;border-top:none;font-size:7.6pt;font-variant:small-caps}' +
+  '.instr td{border-bottom:1px solid #000;padding:3px 5px}' +
+  '.instr tr:last-child td{border-bottom:none}' +
+  '.instr u{font-weight:700;font-variant:normal;font-size:8pt}' +
+  '.ident{margin:9px 0 6px;font-size:9.5pt}' +
+  '.ident td{padding:3px 4px;border:1px solid #000}' +
+  '.ident .lb{background:#BFBFBF;font-weight:700;white-space:nowrap;font-size:8.5pt;width:1%}' +
+  '.det{font-size:8.5pt;margin-top:4px}' +
+  '.det th{background:#BFBFBF;border:1px solid #000;padding:4px;font-size:8pt;text-align:center}' +
+  '.det td{border:1px solid #000;padding:3px 4px;vertical-align:top}' +
+  '.det tr.vacia td{height:7mm}' +
+  '.det tfoot td{font-weight:700;background:#f2f2f2}' +
+  '.c{text-align:center}.big{font-weight:700;font-size:10pt}' +
+  '.sub{font-size:7pt;color:#333;margin-top:1px}.sub2{font-size:7pt;color:#333}' +
+  '.qr{font-family:Consolas,"Courier New",monospace;font-size:7pt;word-break:break-all;width:30mm}' +
+  '.sinid{border:1px solid #000;font-size:6.5pt;padding:0 3px;font-weight:700}' +
+  'h4{margin:10px 0 3px;font-size:9pt;text-transform:uppercase}' +
+  '.prov th{background:#BFBFBF;border:1px solid #000;padding:3px;font-size:8pt}' +
+  '.prov td{border:1px solid #000;padding:3px 4px;font-size:8.5pt}' +
+  '.obs{border:1px solid #000;margin-top:10px;padding:5px 7px;min-height:22mm;font-size:9pt}' +
+  '.obs b{font-size:9pt}' +
+  '.obs .linea{border-bottom:1px dotted #000;height:6mm}' +
+  '.firmas{margin-top:8mm;width:100%;table-layout:fixed}' +
+  '.firmas td{width:33.3%;text-align:center;vertical-align:bottom;padding:0 4mm;font-size:8.5pt;font-weight:700}' +
+  '.firmas .fimg{height:20mm;display:flex;align-items:flex-end;justify-content:center}' +
+  '.firmas .fimg img{max-height:20mm;max-width:100%}' +
+  '.firmas .raya{border-top:1px solid #000;padding-top:3px}' +
+  '.firmas .nombre{font-weight:400;font-size:8.5pt;margin-top:1mm}' +
+  '.firmas .ffecha{font-weight:400;font-size:7pt;color:#444}' +
+  '.pie{margin-top:8mm;font-size:7pt;color:#444;border-top:1px solid #999;padding-top:3px;display:flex;justify-content:space-between;gap:10px}' +
+  '.reimp{font-size:7.5pt;text-align:right;color:#555;margin-bottom:3px}' +
+  '.barra{max-width:210mm;margin:10px auto 0;text-align:right}' +
+  '.barra button{font:inherit;background:#2f6b30;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer}' +
+  '@media print{body{background:#fff}.hoja{margin:0;box-shadow:none;width:auto;min-height:auto;padding:0}.barra{display:none}' +
+  '.det thead{display:table-header-group}.det tr{page-break-inside:avoid}.firmas,.obs{page-break-inside:avoid}}' +
+  '</style></head><body>' +
+  '<div class="barra"><button onclick="window.print()">Imprimir</button></div>' +
+  '<div class="hoja">' +
+  (opts.reimpresion ? '<div class="reimp">Reimpresión generada el ' + e(new Date().toLocaleString('es-AR')) + ' a partir del registro confirmado</div>' : '') +
+  '<table class="enc"><tr>' +
+    '<td class="logo" style="width:28%">' + (logo ? '<img src="' + logo + '" alt="FRIMSA">' : '<b>FRIMSA</b>') + '</td>' +
+    '<td class="manual">' + e(form.manual).replace(' DE ', ' DE<br>') + '</td>' +
+    '<td class="codigo">' + e(form.codigo) + '<span class="pag">PÁGINA 1 DE 1</span></td>' +
+  '</tr><tr><td colspan="3" class="titulo">' + e(form.titulo) + '</td></tr></table>' +
+  '<table class="instr">' +
+    '<tr><td><u>RESPONSABLE DEL CONTROL</u>: Personal responsable de envío de insumos a producción.</td></tr>' +
+    '<tr><td><u>FRECUENCIA</u>: diario.</td></tr>' +
+    '<tr><td><u>OPERATORIA</u>: Registrar fecha, sector y turno, leer código de etiqueta del insumo, indicar la cantidad utilizadas en el día de producción por cada tipo de insumo. Firmar y aclarar en el lugar indicado al pie del registro.<br>Si hubiese observaciones, detallar las mismas en el cuadro correspondiente.</td></tr>' +
+  '</table>' +
+  '<table class="ident"><tr>' +
+    '<td class="lb">FECHA:</td><td>' + e(d.fecha) + '</td>' +
+    '<td class="lb">SECTOR:</td><td>' + e(d.sector) + '</td>' +
+    '<td class="lb">TURNO:</td><td>' + e(d.turno) + '</td>' +
+  '</tr><tr>' +
+    '<td class="lb">ID CONTROL:</td><td>' + e(d.idControl) + '</td>' +
+    '<td class="lb">HORA INICIO:</td><td>' + e(d.horaInicio) + '</td>' +
+    '<td class="lb">CONFIRMADO:</td><td>' + e(d.confirmacion) + '</td>' +
+  '</tr><tr>' +
+    '<td class="lb">RESPONSABLE:</td><td colspan="5">' + e(d.responsable || d.usuario) + (d.usuario && d.responsable && d.responsable !== d.usuario ? ' (' + e(d.usuario) + ')' : '') + '</td>' +
+  '</tr><tr>' +
+    '<td class="lb">ESTADO:</td><td colspan="5"><b>' + e(d.estado || '') + '</b>' + (d.fechaCalidad ? ' · Verificado por Calidad el ' + e(d.fechaCalidad) : '') + '</td>' +
+  '</tr></table>' +
+  '<table class="det"><thead><tr>' +
+    '<th style="width:6mm">Nº</th><th>DESCRIPCIÓN DE INSUMO</th><th style="width:19mm">UNIDADES UTILIZADAS</th>' +
+    '<th style="width:40mm">PROVEEDOR</th><th style="width:28mm">DATO PARA REALIZAR TRAZABILIDAD (LOTE)</th><th>CÓDIGO QR LEÍDO</th>' +
+  '</tr></thead><tbody>' + filas + '</tbody>' +
+  '<tfoot><tr><td colspan="2" style="text-align:right">TOTAL (' + items.length + ' ítems)</td><td class="c">' + n(total) + '</td><td colspan="3"></td></tr></tfoot></table>' +
+  '<h4>Proveedores identificados</h4>' +
+  '<table class="prov"><thead><tr><th style="width:24mm">ID PROVEEDOR</th><th>RAZÓN SOCIAL</th><th style="width:14mm">ÍTEMS</th><th style="width:20mm">UNIDADES</th><th style="width:30mm">ORIGEN</th></tr></thead><tbody>' + tablaProv + '</tbody></table>' +
+  '<div class="obs"><b>OBSERVACIONES:</b> ' + (obs ? e(obs).replace(/\n/g, '<br>') : '<div class="linea"></div><div class="linea"></div>') + '</div>' +
+  '<table class="firmas"><tr>' +
+    celdaFirma(fr.RESPONSABLE, 'RESPONSABLE DEL CONTROL') +
+    celdaFirma(fr.SUPERVISOR, 'JEFE/SUPERVISOR DEL SECTOR') +
+    celdaFirma(fr.CALIDAD, 'VERIFICACIÓN CALIDAD') +
+  '</tr></table>' +
+  '<div class="pie"><span>' + e(form.codigo) + ' · Control ' + e(d.idControl) + '</span><span>Registro digital emitido tras la verificación de Calidad · ' + e(d.fechaCalidad || d.confirmacion) + '</span></div>' +
+  '</div></body></html>';
+}
+</script>
+
+  <script>
+/* =====================================================================
+ *  CONTROL DE INSUMOS – lógica del navegador (JavaScript.html) v2
+ *  Perfiles: CONSULTA (libre) · REGISTRO · SUPERVISOR · CALIDAD
+ * ===================================================================== */
+var APP = {
+  datos: null,          // obtenerDatosIniciales()
+  token: null, usuario: null,
+  catalogo: null, idx: null,
+  control: null,        // control en curso
+  lectura: null,        // lectura pendiente de cantidad
+  camara: null, camaraActiva: false, camaraPausada: false,
+  ultimaLectura: { qr: '', t: 0 },
+  enviando: false,
+  detalle: null, vistaPrevia: 'consulta'
+};
+var CLAVE_LOCAL = 'fr01_control_en_curso_v2';
+var CLAVE_TOKEN = 'fr01_sesion_v2';
+var CLAVE_CAMARA = 'fr01_camara_auto';
+var MODO_EXTERNO = !!window.API_URL;   // true = versión publicada fuera de Apps Script (cámara en vivo)
+var VISTAS = ['vistaCarga', 'vistaError', 'vistaIngreso', 'vistaInicio', 'vistaControl', 'vistaFin',
+              'vistaPendientes', 'vistaConsulta', 'vistaDetalle'];
+
+/* ---------------- utilidades ---------------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function norm(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function limpiarQR(s) { return String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F]/g, '').trim(); }
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function fechaHoy(d) { return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
+function horaAhora(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+function fmtNum(n) { return Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 }); }
+function parseFechaAR(s) { var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s || ''); return m ? new Date(+m[3], +m[2] - 1, +m[1]).getTime() : 0; }
+function tiene(p) { return !!(APP.usuario && APP.usuario.perfiles.indexOf(p) !== -1); }
+function EST() { return APP.datos.config.estados; }
+function nuevoIdControl() {
+  var d = new Date(), r = '';
+  var a = new Uint8Array(3); (window.crypto || window.msCrypto).getRandomValues(a);
+  for (var i = 0; i < a.length; i++) r += ('0' + a[i].toString(16)).slice(-2);
+  return 'CTRL-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + r.toUpperCase();
+}
+function mostrar(id) { VISTAS.forEach(function (v) { $(v).classList.toggle('hidden', v !== id); }); window.scrollTo(0, 0); }
+function marcarTab(vista) { document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-view') === vista); }); }
+var toastTimer;
+function toast(msg, tipo) {
+  var t = $('toast'); t.textContent = msg; t.className = 'toast ' + (tipo || 'ok');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = 'toast hidden'; }, 2800);
+}
+var audioCtx;
+function beep(ok) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = ok ? 1150 : 300; o.type = ok ? 'sine' : 'square';
+    g.gain.value = 0.08; o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + (ok ? 0.12 : 0.35));
+  } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate(ok ? 60 : [120, 80, 120]); } catch (e) {}
+}
+function modal(titulo, cuerpoHtml, botones) {
+  $('modalTitulo').textContent = titulo; $('modalCuerpo').innerHTML = cuerpoHtml;
+  var cont = $('modalBotones'); cont.innerHTML = '';
+  botones.forEach(function (b) {
+    var el = document.createElement('button'); el.className = 'btn ' + (b.clase || 'btn-secondary'); el.textContent = b.texto;
+    el.onclick = function () { if (b.accion && b.accion() === false) return; cerrarModal(); };
+    cont.appendChild(el);
+  });
+  $('modal').classList.remove('hidden');
+}
+function cerrarModal() { $('modal').classList.add('hidden'); }
+function bloquear(txt) { $('bloqueoTexto').textContent = txt || 'Procesando…'; $('bloqueo').classList.remove('hidden'); }
+function desbloquear() { $('bloqueo').classList.add('hidden'); }
+function claseEstado(e) {
+  var E = EST();
+  return e === E.VERIFICADO ? 'st-ok' : e === E.RECHAZADO ? 'st-err' : (e === E.PEND_SUPERVISOR || e === E.PEND_CALIDAD) ? 'st-pend' : 'st-otro';
+}
+
+/** Llamada al servidor con manejo de errores y de sesión vencida. */
+function llamar(fn, args, ok, err) {
+  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+    var msg = (e && e.message) ? e.message : String(e);
+    if (msg.indexOf('SESION_EXPIRADA') !== -1) {
+      desbloquear(); limpiarSesion(); actualizarCabecera();
+      toast(msg.replace('SESION_EXPIRADA: ', ''), 'warn');
+      abrirIngreso();
+      return;
+    }
+    if (/NetworkError|network|Failed to fetch|503|timeout/i.test(msg)) msg = 'Error de conexión: ' + msg + '. Verificá la conexión a internet y volvé a intentar.';
+    err(msg);
+  });
+  r[fn].apply(r, args || []);
+}
+
+/* ---------------- sesión ---------------- */
+function guardarSesion(token, usuario) { APP.token = token; APP.usuario = usuario; try { localStorage.setItem(CLAVE_TOKEN, token); } catch (e) {} }
+function limpiarSesion() { APP.token = null; APP.usuario = null; APP.catalogo = null; APP.idx = null; try { localStorage.removeItem(CLAVE_TOKEN); } catch (e) {} }
+
+function actualizarCabecera() {
+  var u = APP.usuario;
+  $('btnIngresar').classList.toggle('hidden', !!u);
+  $('btnSalir').classList.toggle('hidden', !u);
+  $('userInfo').classList.toggle('hidden', !u);
+  if (u) {
+    var p = u.perfiles.filter(function (x) { return x !== 'CONSULTA'; }).join(' · ') || 'CONSULTA';
+    $('userInfo').innerHTML = '<b>' + esc(u.nombre) + '</b><br><span>' + esc(p) + '</span>';
+  }
+  $('tabRegistro').classList.toggle('hidden', !tiene('REGISTRO'));
+  $('tabPendientes').classList.toggle('hidden', !(tiene('SUPERVISOR') || tiene('CALIDAD')));
+  if (tiene('SUPERVISOR') || tiene('CALIDAD')) contarPendientes();
+}
+
+function abrirIngreso() {
+  marcarTab('');
+  $('errIngreso').classList.add('hidden');
+  $('paso1').classList.remove('hidden'); $('paso2').classList.add('hidden');
+  var pin = APP.datos && APP.datos.metodoIngreso === 'PIN';
+  $('campoPin').classList.toggle('hidden', !pin);
+  $('btnPedirCodigo').textContent = pin ? 'Ingresar' : 'Recibir código por correo';
+  mostrar('vistaIngreso');
+  setTimeout(function () { $('inEmail').focus(); }, 50);
+}
+function errorIngreso(msg) { var e = $('errIngreso'); e.textContent = msg; e.classList.remove('hidden'); beep(false); }
+
+function pedirCodigo() {
+  var email = $('inEmail').value.trim().toLowerCase();
+  $('errIngreso').classList.add('hidden');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errorIngreso('Escribí un correo válido.'); return; }
+  if (APP.datos.metodoIngreso === 'PIN') { validarIngreso(email, $('inPin').value); return; }
+  bloquear('Enviando código…');
+  llamar('solicitarCodigo', [email], function (r) {
+    desbloquear();
+    $('msgCodigo').textContent = r.mensaje + ' Revisá también la carpeta de spam.';
+    $('paso1').classList.add('hidden'); $('paso2').classList.remove('hidden');
+    $('inCodigo').value = ''; setTimeout(function () { $('inCodigo').focus(); }, 50);
+  }, function (msg) { desbloquear(); errorIngreso(msg); });
+}
+function validarIngreso(email, clave) {
+  email = email || $('inEmail').value.trim().toLowerCase();
+  clave = (clave != null ? clave : $('inCodigo').value).trim();
+  if (!clave) { errorIngreso(APP.datos.metodoIngreso === 'PIN' ? 'Ingresá tu PIN.' : 'Ingresá el código recibido.'); return; }
+  bloquear('Validando…');
+  llamar('ingresar', [email, clave], function (r) {
+    desbloquear();
+    guardarSesion(r.token, r.usuario);
+    actualizarCabecera();
+    toast('Bienvenido/a, ' + r.usuario.nombre, 'ok');
+    irVistaInicial();
+  }, function (msg) { desbloquear(); errorIngreso(msg); });
+}
+function salir() {
+  var t = APP.token;
+  if (APP.control && APP.control.items && APP.control.items.length) {
+    modal('Salir', '<p>Tenés un control sin confirmar. Queda guardado en este dispositivo para continuarlo al volver a ingresar.</p>', [
+      { texto: 'Cancelar' }, { texto: 'Salir', clase: 'btn-primary', accion: function () { hacerSalir(t); } }]);
+  } else hacerSalir(t);
+}
+function hacerSalir(t) {
+  detenerCamara();
+  if (t) llamar('cerrarSesion', [t], function () {}, function () {});
+  limpiarSesion(); APP.control = null; actualizarCabecera(); abrirConsulta();
+}
+
+/* ---------------- inicio ---------------- */
+window.addEventListener('load', function () {
+  if (window.LOGO_FRIMSA) $('logoTop').src = window.LOGO_FRIMSA;
+  enlazarEventos();
+  if (MODO_EXTERNO) {
+    // la cámara en vivo es el lector principal; la foto queda como alternativa
+    $('btnCamara').className = 'btn btn-primary btn-lg'; $('btnCamara').textContent = '🎥 Abrir cámara';
+    document.querySelector('.btn-foto').className = 'btn btn-secondary btn-lg btn-foto';
+  } else if (window.URL_FRONTEND) {
+    $('linkFrontend').href = window.URL_FRONTEND; $('avisoCamara').classList.remove('hidden');
+  }
+  var token = null; try { token = localStorage.getItem(CLAVE_TOKEN); } catch (e) {}
+  mostrar('vistaCarga');
+  llamar('obtenerDatosIniciales', [token], function (d) {
+    APP.datos = d;
+    if (d.usuario) { APP.token = token; APP.usuario = d.usuario; } else limpiarSesion();
+    var fe = $('filtroEstado'), E = d.config.estados;
+    [E.PEND_SUPERVISOR, E.PEND_CALIDAD, E.VERIFICADO, E.RECHAZADO].forEach(function (e) { fe.innerHTML += '<option>' + esc(e) + '</option>'; });
+    actualizarCabecera();
+    irVistaInicial();
+  }, function (msg) { $('errorTexto').textContent = msg; mostrar('vistaError'); });
+});
+
+function irVistaInicial() {
+  if (tiene('REGISTRO')) abrirRegistro();
+  else if (tiene('SUPERVISOR') || tiene('CALIDAD')) abrirPendientes();
+  else abrirConsulta();
+}
+
+/* =====================================================================
+ *  REGISTRO (perfil REGISTRO)
+ * ===================================================================== */
+function abrirRegistro() {
+  if (!tiene('REGISTRO')) { abrirIngreso(); return; }
+  marcarTab('registro');
+  if (APP.control && APP.control.items) { abrirControl(); return; }
+  if (!APP.catalogo) {
+    $('cargaTexto').textContent = 'Cargando bases de insumos y proveedores…';
+    mostrar('vistaCarga');
+    llamar('obtenerCatalogo', [APP.token], function (cat) {
+      APP.catalogo = cat; APP.idx = construirIndices(cat);
+      continuarRegistro();
+    }, function (msg) { $('errorTexto').textContent = msg; mostrar('vistaError'); });
+    return;
+  }
+  continuarRegistro();
+}
+function continuarRegistro() {
+  prepararInicio();
+  var g = leerLocal();
+  if (g && g.items && g.usuarioEmail === APP.usuario.email) {
+    mostrar('vistaInicio');
+    modal('Control sin confirmar', '<p>Hay un control iniciado el <b>' + esc(g.fecha) + ' ' + esc(g.horaInicio) +
+      '</b> (' + esc(g.sector) + ', turno ' + esc(g.turno) + ') con <b>' + g.items.length + '</b> insumo(s) sin confirmar.</p><p>¿Querés continuarlo?</p>', [
+      { texto: 'Descartar', clase: 'btn-ghost', accion: function () { borrarLocal(); } },
+      { texto: 'Continuar', clase: 'btn-primary', accion: function () { APP.control = g; abrirControl(); } }
+    ]);
+  } else mostrar('vistaInicio');
+}
+
+function construirIndices(cat) {
+  var porCodigo = {}, porMatLote = {}, porMaterial = {}, porNombre = {};
+  cat.resumen.forEach(function (f) {
+    var c = f[1].toUpperCase();
+    if (c) (porCodigo[c] = porCodigo[c] || []).push(f);
+    var ml = (f[2] + f[3]).toUpperCase();
+    if (ml.length >= 16) { var k = ml.substring(0, 16); (porMatLote[k] = porMatLote[k] || []).push(f); }
+    var m = f[2].toUpperCase(); (porMaterial[m] = porMaterial[m] || []).push(f);
+  });
+  Object.keys(cat.proveedores).forEach(function (id) {
+    var n = norm(cat.proveedores[id]); (porNombre[n] = porNombre[n] || []).push(id);
+  });
+  return { porCodigo: porCodigo, porMatLote: porMatLote, porMaterial: porMaterial, porNombre: porNombre };
+}
+
+/* Busca el QR en RESUMEN DE INGRESOS (mismas reglas que el servidor):
+ * 1) EXACTA con "Codigo SAP"
+ * 2) QR completo = Material(6)+Lote(10)+Lote proveedor+ID proveedor(10): Material+Lote y Lote proveedor
+ * 3) Material + Lote proveedor (ingresos antiguos con código de 6 dígitos)
+ * 4) Material + Lote (primeros 16 caracteres) */
+function buscarQR(qr) {
+  var q = qr.toUpperCase(), cfg = APP.datos.config;
+  var ex = APP.idx.porCodigo[q];
+  if (ex && ex.length) return { tipo: 'EXACTA', filas: ex };
+  var ml = q.length >= 16 ? (APP.idx.porMatLote[q.substring(0, 16)] || []) : [];
+  if (q.length >= cfg.largoMinimoQrConProveedor) {
+    var medio = q.substring(16, q.length - cfg.largoIdProveedor);
+    var f1 = ml.filter(function (f) { return f[7].toUpperCase() === medio; });
+    if (f1.length) return { tipo: 'MATERIAL+LOTE+LOTE PROV', filas: f1 };
+    var f2 = (APP.idx.porMaterial[q.substring(0, 6)] || []).filter(function (f) { return f[7] && f[7].toUpperCase() === medio; });
+    if (f2.length) return { tipo: 'MATERIAL+LOTE PROV', filas: f2 };
+  }
+  if (ml.length) return { tipo: 'MATERIAL+LOTE', filas: ml };
+  return { tipo: '', filas: [] };
+}
+
+function resolverProveedor(qr, fila) {
+  var cfg = APP.datos.config, cat = APP.catalogo, L = cfg.largoIdProveedor;
+  if (qr.length >= cfg.largoMinimoQrConProveedor) {
+    var ult = qr.slice(-L);
+    if (/^\d+$/.test(ult) && cat.proveedores[ult]) return { id: ult, nombre: cat.proveedores[ult], origen: 'QR (últimos ' + L + ' dígitos)', ok: true };
+    return { id: ult, nombre: '', origen: 'QR (últimos ' + L + ' dígitos)', ok: false,
+      mensaje: 'El ID de proveedor ' + ult + ' (últimos ' + L + ' dígitos del QR) no existe en PROVEEDORES.' };
+  }
+  if (cfg.modoProveedor === 'ESTRICTO') return { id: '', nombre: '', origen: '', ok: false, mensaje: 'El QR no contiene el ID de proveedor.' };
+  var pv = (fila[6] || '').trim(), idd = pv.replace(/\.0+$/, '');
+  if (/^\d+$/.test(idd) && idd.length === L && cat.proveedores[idd]) return { id: idd, nombre: cat.proveedores[idd], origen: 'RESUMEN (ID)', ok: true };
+  var n = norm(pv);
+  if (n && cat.alias[n] && cat.proveedores[cat.alias[n]]) return { id: cat.alias[n], nombre: cat.proveedores[cat.alias[n]], origen: 'RESUMEN (alias)', ok: true };
+  var porN = APP.idx.porNombre[n];
+  if (n && porN && porN.length === 1) return { id: porN[0], nombre: cat.proveedores[porN[0]], origen: 'RESUMEN (nombre)', ok: true };
+  var r = { id: '', nombre: pv, origen: 'RESUMEN (sin ID)', ok: false,
+    mensaje: 'El proveedor "' + (pv || '(vacío)') + '" no se pudo validar contra PROVEEDORES. Se puede cargar su ID en la solapa ALIAS PROVEEDORES.' };
+  if (cfg.modoProveedor === 'PERMISIVO' && pv) { r.ok = true; r.advertencia = true; }
+  return r;
+}
+
+function prepararInicio() {
+  var d = APP.datos, ahora = new Date();
+  $('inFecha').textContent = fechaHoy(ahora);
+  $('inHora').textContent = horaAhora(ahora) + ' (se registra al iniciar)';
+  if ($('selTurno').options.length <= 1) llenarSelect($('selTurno'), d.turnos);
+  if ($('selSector').options.length <= 1) llenarSelect($('selSector'), d.sectores);
+  $('inUsuario').textContent = APP.usuario.nombre + ' (' + APP.usuario.email + ')';
+  validarInicio();
+}
+function llenarSelect(sel, opciones) {
+  sel.innerHTML = '<option value="">Seleccionar…</option>' + opciones.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join('');
+}
+function validarInicio() { $('btnIniciar').disabled = !(tiene('REGISTRO') && $('selTurno').value && $('selSector').value); }
+
+function iniciarControl() {
+  var ahora = new Date();
+  APP.control = {
+    idControl: nuevoIdControl(), fecha: fechaHoy(ahora), horaInicio: horaAhora(ahora),
+    turno: $('selTurno').value, sector: $('selSector').value,
+    usuarioEmail: APP.usuario.email, usuarioNombre: APP.usuario.nombre, items: [], observaciones: ''
+  };
+  guardarLocal();
+  abrirControl();
+}
+function abrirControl() {
+  var c = APP.control;
+  $('cFecha').textContent = c.fecha; $('cHora').textContent = c.horaInicio; $('cTurno').textContent = c.turno;
+  $('cSector').textContent = c.sector; $('cUsuario').textContent = c.usuarioNombre; $('cId').textContent = c.idControl;
+  $('txtObs').value = c.observaciones || '';
+  if (!APP.lectura) limpiarResultado();
+  renderItems();
+  mostrar('vistaControl');
+  setTimeout(function () { $('qrInput').focus(); }, 50);
+  var auto = null; try { auto = localStorage.getItem(CLAVE_CAMARA); } catch (e) {}
+  if (MODO_EXTERNO && auto === '1' && !APP.camaraActiva) iniciarCamara();
+}
+
+function guardarLocal() { try { localStorage.setItem(CLAVE_LOCAL, JSON.stringify(APP.control)); } catch (e) {} }
+function leerLocal() { try { return JSON.parse(localStorage.getItem(CLAVE_LOCAL) || 'null'); } catch (e) { return null; } }
+function borrarLocal() { try { localStorage.removeItem(CLAVE_LOCAL); } catch (e) {} }
+
+/* ---------------- lectura ---------------- */
+function procesarQR(crudo, desdeCamara) {
+  var qr = limpiarQR(crudo);
+  if (!qr || !APP.control) return;
+  var ahora = Date.now();
+  $('qrInput').value = '';
+  if (APP.lectura && APP.lectura.prov.ok) { toast('Completá o cancelá la lectura en pantalla antes de leer otro código.', 'warn'); return; }
+  if (qr === APP.ultimaLectura.qr && ahora - APP.ultimaLectura.t < 2500) return; // lectura duplicada accidental
+  APP.ultimaLectura = { qr: qr, t: ahora };
+  if (desdeCamara) pausarCamara();
+
+  var b = buscarQR(qr);
+  if (!b.filas.length) { beep(false); renderError('Código no encontrado', 'El código leído no existe en RESUMEN DE INGRESOS.', qr); return; }
+  if (b.filas.length === 1) { mostrarLectura(qr, b.filas[0], b.tipo); return; }
+  beep(true);
+  var filas = b.filas.slice().sort(function (a, c) { return parseFechaAR(c[5]) - parseFechaAR(a[5]); });
+  var html = '<div class="result warn"><div class="result-title">⚠ El código corresponde a ' + filas.length + ' ingresos</div>' +
+    '<div class="kv"><dt>Código</dt><dd class="qr-text">' + esc(qr) + '</dd><dt>Insumo</dt><dd>' + esc(filas[0][4]) + '</dd></div>' +
+    '<p class="small">Seleccioná el ingreso que corresponde según el <b>lote del proveedor</b> y la fecha de la etiqueta:</p><div class="cands">';
+  filas.forEach(function (f, i) {
+    html += '<button class="cand" data-i="' + i + '"><b>Lote prov.: ' + esc(f[7] || '—') + '</b> · Ingreso: ' + esc(f[5] || '—') +
+      '<br><span class="tiny">Proveedor: ' + esc(f[6] || '—') + ' · Lote interno: ' + esc(f[3] || '—') + ' · ID: ' + esc(f[0]) + '</span></button>';
+  });
+  html += '</div><button class="btn btn-ghost btn-sm" id="btnCancelarLectura">Cancelar y leer otro</button></div>';
+  var r = $('resultado'); r.innerHTML = html; r.classList.remove('hidden');
+  r.querySelectorAll('.cand').forEach(function (el) { el.onclick = function () { mostrarLectura(qr, filas[+el.getAttribute('data-i')], b.tipo); }; });
+  $('btnCancelarLectura').onclick = function () { limpiarResultado(); reanudarLectura(true); };
+}
+
+function mostrarLectura(qr, fila, tipo) {
+  var prov = resolverProveedor(qr, fila), previo = -1;
+  APP.control.items.forEach(function (it, i) { if (it.idResumen === fila[0] && it.qr === qr) previo = i; });
+  APP.lectura = { qr: qr, fila: fila, tipo: tipo, prov: prov, previo: previo };
+  var clase = !prov.ok ? 'error' : (prov.advertencia || previo >= 0 || tipo === 'MATERIAL+LOTE') ? 'warn' : 'ok';
+  beep(prov.ok);
+  var h = '<div class="result ' + clase + ' flash-ok"><div class="result-title">' + (prov.ok ? '✔ Insumo identificado' : '✖ Proveedor no identificado') + '</div><dl class="kv">' +
+    '<dt>QR leído</dt><dd class="qr-text">' + esc(qr) + '</dd>' +
+    '<dt>Descripción</dt><dd><b>' + esc(fila[4]) + '</b></dd>' +
+    '<dt>Material</dt><dd>' + esc(fila[2]) + '</dd>' +
+    '<dt>Código SAP</dt><dd class="qr-text">' + esc(fila[1]) + '</dd>' +
+    '<dt>Lote interno</dt><dd>' + esc(fila[3] || '—') + '</dd>' +
+    '<dt>Lote proveedor</dt><dd><b>' + esc(fila[7] || '—') + '</b></dd>' +
+    '<dt>Fecha de ingreso</dt><dd>' + esc(fila[5] || '—') + '</dd>' +
+    '<dt>Proveedor</dt><dd><b>' + esc(prov.nombre || '—') + '</b>' + (prov.advertencia ? ' <span class="tag-sinid">SIN ID</span>' : '') + '</dd>' +
+    '<dt>ID proveedor</dt><dd>' + esc(prov.id || '—') + ' <span class="tiny">(' + esc(prov.origen) + ')</span></dd>' +
+    '<dt>Coincidencia</dt><dd class="tiny">' + esc(tipo) + ' · ID registro ' + esc(fila[0]) + '</dd></dl>';
+  if (tipo === 'MATERIAL+LOTE') h += '<div class="alert alert-warn">El lote del proveedor del QR no coincide con RESUMEN; se identificó solo por Material + Lote. Verificá la etiqueta.</div>';
+  if (prov.mensaje) h += '<div class="alert ' + (prov.ok ? 'alert-warn' : 'alert-error') + '">' + esc(prov.mensaje) + (prov.ok ? ' Se registrará marcado como SIN ID.' : ' No se puede registrar esta lectura.') + '</div>';
+  if (previo >= 0) h += '<div class="alert alert-warn">Este insumo ya fue leído en este control (ítem #' + (previo + 1) + ', cantidad ' + fmtNum(APP.control.items[previo].cantidad) + '). Podés sumar la cantidad o cancelar.</div>';
+  if (prov.ok) {
+    h += '<label class="small" for="inCantidad"><b>CANTIDAD (unidades)</b></label><div class="qty-row">' +
+      '<input id="inCantidad" type="number" inputmode="decimal" min="0" step="any" placeholder="0">' +
+      '<button class="btn btn-primary btn-lg" id="btnAgregar">' + (previo >= 0 ? 'Sumar' : 'Agregar') + '</button></div>' +
+      '<div id="errCantidad" class="alert alert-error hidden"></div>';
+  }
+  h += '<div class="btn-row" style="justify-content:flex-start"><button class="btn btn-ghost btn-sm" id="btnCancelarLectura">' + (prov.ok ? 'Cancelar lectura' : 'Leer otro código') + '</button></div></div>';
+  var r = $('resultado'); r.innerHTML = h; r.classList.remove('hidden');
+  $('btnCancelarLectura').onclick = function () { limpiarResultado(); reanudarLectura(true); };
+  if (prov.ok) {
+    var inp = $('inCantidad'); inp.focus();
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); agregarItem(); } });
+    $('btnAgregar').onclick = agregarItem;
+  }
+}
+function renderError(titulo, msg, qr) {
+  var r = $('resultado');
+  r.innerHTML = '<div class="result error"><div class="result-title">✖ ' + esc(titulo) + '</div><p>' + esc(msg) + '</p>' +
+    (qr ? '<div class="kv"><dt>QR leído</dt><dd class="qr-text">' + esc(qr) + '</dd></div>' : '') +
+    '<button class="btn btn-secondary" id="btnReintentar">Leer nuevamente</button></div>';
+  r.classList.remove('hidden');
+  $('btnReintentar').onclick = function () { limpiarResultado(); reanudarLectura(true); };
+}
+function limpiarResultado() { APP.lectura = null; var r = $('resultado'); r.innerHTML = ''; r.classList.add('hidden'); }
+function leerCantidad(valor) {
+  var s = String(valor == null ? '' : valor).trim().replace(',', '.');
+  if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
+  var n = Number(s); return n > 0 ? n : NaN;
+}
+function agregarItem() {
+  var l = APP.lectura; if (!l || !l.prov.ok) return;
+  var cant = leerCantidad($('inCantidad').value);
+  if (isNaN(cant)) { var e = $('errCantidad'); e.textContent = 'Ingresá una cantidad numérica mayor a cero.'; e.classList.remove('hidden'); beep(false); $('inCantidad').focus(); return; }
+  var idx;
+  if (l.previo >= 0) { APP.control.items[l.previo].cantidad = Math.round((APP.control.items[l.previo].cantidad + cant) * 100) / 100; idx = l.previo; }
+  else {
+    var f = l.fila;
+    APP.control.items.push({ qr: l.qr, idResumen: f[0], codigoSap: f[1], material: f[2], loteInterno: f[3], descripcion: f[4],
+      fechaIngreso: f[5], loteProveedor: f[7], proveedor: l.prov.nombre, idProveedor: l.prov.id,
+      origenProveedor: l.prov.origen, sinId: !!l.prov.advertencia, tipo: l.tipo, cantidad: cant });
+    idx = APP.control.items.length - 1;
+  }
+  guardarLocal(); renderItems(idx); limpiarResultado();
+  toast('✔ Insumo agregado (' + fmtNum(cant) + ')', 'ok');
+  reanudarLectura();
+}
+function reanudarLectura(permitirMismoCodigo) {
+  if (permitirMismoCodigo) APP.ultimaLectura = { qr: '', t: 0 };
+  if (APP.camaraActiva) reanudarCamara(); else $('qrInput').focus();
+}
+
+function renderItems(resaltar) {
+  var items = APP.control.items, tb = $('tablaItems').querySelector('tbody');
+  $('contItems').textContent = items.length;
+  $('listaVacia').classList.toggle('hidden', items.length > 0);
+  $('tablaItems').classList.toggle('hidden', items.length === 0);
+  $('totalBox').classList.toggle('hidden', items.length === 0);
+  var total = 0;
+  tb.innerHTML = items.map(function (it, i) {
+    total += it.cantidad;
+    return '<tr' + (i === resaltar ? ' class="flash"' : '') + '><td>' + (i + 1) + '</td>' +
+      '<td><b>' + esc(it.descripcion) + '</b><br><span class="tiny mono">' + esc(it.qr) + '</span></td>' +
+      '<td>' + esc(it.proveedor) + (it.sinId ? ' <span class="tag-sinid">SIN ID</span>' : '') + '<br><span class="tiny">' + esc(it.idProveedor || '') + '</span></td>' +
+      '<td>' + esc(it.loteProveedor || '—') + '<br><span class="tiny">' + esc(it.fechaIngreso || '') + '</span></td>' +
+      '<td class="num"><b>' + fmtNum(it.cantidad) + '</b></td>' +
+      '<td><div class="row-actions"><button class="icon-btn" title="Modificar cantidad" data-edit="' + i + '">✎</button>' +
+      '<button class="icon-btn" title="Eliminar" data-del="' + i + '">🗑</button></div></td></tr>';
+  }).join('');
+  $('totalUnidades').textContent = fmtNum(total);
+  $('btnConfirmar').disabled = items.length === 0;
+  tb.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { editarItem(+b.getAttribute('data-edit')); }; });
+  tb.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { eliminarItem(+b.getAttribute('data-del')); }; });
+}
+function editarItem(i) {
+  var it = APP.control.items[i];
+  modal('Modificar cantidad', '<p><b>' + esc(it.descripcion) + '</b><br><span class="tiny">Lote ' + esc(it.loteProveedor) + ' · ' + esc(it.proveedor) + '</span></p>' +
+    '<input id="inEditCant" type="number" inputmode="decimal" min="0" step="any" value="' + it.cantidad + '"><div id="errEdit" class="alert alert-error hidden"></div>', [
+    { texto: 'Cancelar' },
+    { texto: 'Guardar', clase: 'btn-primary', accion: function () {
+      var n = leerCantidad($('inEditCant').value);
+      if (isNaN(n)) { var e = $('errEdit'); e.textContent = 'Cantidad inválida: debe ser un número mayor a cero.'; e.classList.remove('hidden'); return false; }
+      it.cantidad = n; guardarLocal(); renderItems(i); toast('Cantidad modificada', 'ok');
+    } }
+  ]);
+  setTimeout(function () { var x = $('inEditCant'); x.focus(); x.select(); }, 50);
+}
+function eliminarItem(i) {
+  var it = APP.control.items[i];
+  modal('Eliminar insumo', '<p>¿Eliminar <b>' + esc(it.descripcion) + '</b> (cantidad ' + fmtNum(it.cantidad) + ') del control?</p>', [
+    { texto: 'Cancelar' },
+    { texto: 'Eliminar', clase: 'btn-danger', accion: function () { APP.control.items.splice(i, 1); guardarLocal(); renderItems(); toast('Insumo eliminado', 'warn'); } }
+  ]);
+}
+
+/* ---------------- confirmación con firma del responsable ---------------- */
+function confirmarControl() {
+  if (APP.enviando) return;
+  var c = APP.control;
+  if (!c.items.length) { toast('No hay insumos para confirmar.', 'error'); return; }
+  if (APP.lectura) { toast('Terminá o cancelá la lectura en curso antes de confirmar.', 'warn'); return; }
+  c.observaciones = $('txtObs').value.trim(); guardarLocal();
+  var total = c.items.reduce(function (a, it) { return a + it.cantidad; }, 0);
+  var sinId = c.items.filter(function (it) { return it.sinId; }).length;
+  var pad;
+  modal('Firmar y confirmar control', '<p>Se registrarán <b>' + c.items.length + '</b> insumo(s), total <b>' + fmtNum(total) + '</b> unidades.</p>' +
+    '<p class="small">Fecha ' + esc(c.fecha) + ' · Turno ' + esc(c.turno) + ' · Sector ' + esc(c.sector) + '</p>' +
+    (sinId ? '<div class="alert alert-warn">' + sinId + ' ítem(s) con proveedor SIN ID validado.</div>' : '') +
+    '<p class="small"><b>Firma del responsable del control:</b> ' + esc(APP.usuario.nombre) + '</p><div id="padResp"></div>' +
+    '<div id="errFirma" class="alert alert-error hidden"></div><p class="tiny">Una vez confirmado no se podrá modificar.</p>', [
+    { texto: 'Volver' },
+    { texto: 'Firmar y guardar', clase: 'btn-primary', accion: function () {
+      if (pad.vacio()) { var e = $('errFirma'); e.textContent = 'Firmá en el recuadro antes de confirmar.'; e.classList.remove('hidden'); return false; }
+      enviarControl(pad.imagen());
+    } }
+  ]);
+  pad = crearPadFirma($('padResp'));
+}
+function enviarControl(firma) {
+  if (APP.enviando) return;
+  APP.enviando = true; $('btnConfirmar').disabled = true;
+  detenerCamara();
+  bloquear('Guardando en Google Sheets…');
+  var c = APP.control;
+  var payload = { idControl: c.idControl, fecha: c.fecha, horaInicio: c.horaInicio, turno: c.turno, sector: c.sector,
+    observaciones: c.observaciones, firma: firma,
+    items: c.items.map(function (it) { return { qr: it.qr, idResumen: it.idResumen, cantidad: it.cantidad }; }) };
+  llamar('confirmarControl', [APP.token, payload], function (res) {
+    APP.enviando = false; desbloquear();
+    if (!res || !res.ok) { $('btnConfirmar').disabled = false; toast('La planilla no confirmó la escritura. Reintentá.', 'error'); return; }
+    APP.control = null; borrarLocal();
+    $('finTexto').innerHTML = 'Control <b>' + esc(res.idControl) + '</b> · ' + res.items.length + ' insumo(s) · ' + fmtNum(res.totalUnidades) +
+      ' unidades.<br>Confirmado el ' + esc(res.confirmacion) + '.<br>Estado: <span class="st ' + claseEstado(res.estado) + '">' + esc(res.estado) + '</span>' +
+      (res.duplicado ? '<br><span class="tiny">(Este control ya estaba guardado; no se duplicó.)</span>' : '');
+    mostrar('vistaFin'); beep(true);
+  }, function (msg) {
+    APP.enviando = false; desbloquear(); $('btnConfirmar').disabled = false; beep(false);
+    modal('No se pudo guardar', '<div class="alert alert-error">' + esc(msg) + '</div><p class="small">Los datos del control siguen en pantalla. Podés corregir y volver a confirmar: el sistema no duplicará registros.</p>', [{ texto: 'Entendido', clase: 'btn-primary' }]);
+  });
+}
+
+/* ---------------- cámara ---------------- */
+/* ---------------- lectura por FOTO del QR ----------------
+ * Apps Script muestra la app dentro de un marco (iframe) de Google que, según el navegador,
+ * no permite la cámara en vivo (getUserMedia). Tomar una foto con <input capture> sí funciona
+ * siempre: el teléfono abre su cámara, se saca la foto y la app decodifica el QR de la imagen. */
+function camaraNoDisponible(err) {
+  var nombre = (err && (err.name || err)) + '';
+  modal('Cámara en vivo no disponible',
+    '<p>El navegador no permitió usar la cámara en vivo dentro de esta página' + (/NotAllowed|Permission/i.test(nombre) ? ' (permiso bloqueado)' : '') + '.</p>' +
+    '<p><b>Usá el botón «📸 Foto del QR»</b>: se abre la cámara del teléfono, sacás la foto de la etiqueta y el código se lee automáticamente.</p>' +
+    (window.URL_FRONTEND && !MODO_EXTERNO ? '<p>Para lectura continua con cámara en vivo, abrí la <a target="_blank" rel="noopener" href="' + esc(window.URL_FRONTEND) + '"><b>versión con cámara</b></a>.</p>' : '') +
+    (MODO_EXTERNO ? '<p class="small">Revisá el permiso: tocá el candado 🔒 junto a la dirección → Cámara → Permitir, y recargá la página.</p>' : '') +
+    '<p class="small muted">En PC sin cámara, usá el lector QR externo o escribí el código.</p>', [
+      { texto: 'Cerrar' },
+      { texto: '📸 Tomar foto ahora', clase: 'btn-primary', accion: function () { $('inFoto').click(); } }
+    ]);
+}
+
+function cargarImagen(file) {
+  return new Promise(function (ok, mal) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () { ok({ img: img, url: url }); };
+    img.onerror = function () { URL.revokeObjectURL(url); mal(new Error('No se pudo abrir la imagen.')); };
+    img.src = url;
+  });
+}
+function imagenACanvas(img, max) {
+  var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+  var cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+  cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+  return cv;
+}
+function canvasAArchivo(cv) {
+  return new Promise(function (ok) { cv.toBlob(function (b) { ok(new File([b], 'qr.png', { type: 'image/png' })); }, 'image/png'); });
+}
+/** Decodifica un QR desde una foto: BarcodeDetector nativo (rápido) y, si no, html5-qrcode. */
+function decodificarFoto(file) {
+  return cargarImagen(file).then(function (r) {
+    var tamanos = [1400, 900, 2200];
+    function conDetector(i) {
+      if (!('BarcodeDetector' in window) || i >= tamanos.length) return Promise.reject();
+      var det;
+      try { det = new BarcodeDetector({ formats: ['qr_code', 'data_matrix', 'code_128'] }); } catch (e) { return Promise.reject(); }
+      return det.detect(imagenACanvas(r.img, tamanos[i])).then(function (res) {
+        if (res && res.length) return res[0].rawValue;
+        return conDetector(i + 1);
+      });
+    }
+    function conLibreria(i) {
+      if (typeof Html5Qrcode === 'undefined') return Promise.reject(new Error('No se cargó la librería de lectura QR.'));
+      if (i >= tamanos.length) return Promise.reject(new Error('No se encontró un código QR en la foto.'));
+      APP.lectorArchivo = APP.lectorArchivo || new Html5Qrcode('lectorArchivo', { verbose: false });
+      return canvasAArchivo(imagenACanvas(r.img, tamanos[i])).then(function (f) { return APP.lectorArchivo.scanFile(f, false); })
+        .catch(function () { return conLibreria(i + 1); });
+    }
+    return conDetector(0).catch(function () { return conLibreria(0); })
+      .then(function (t) { URL.revokeObjectURL(r.url); return t; }, function (e) { URL.revokeObjectURL(r.url); throw e; });
+  });
+}
+function leerFoto(file) {
+  if (!file) return;
+  if (APP.lectura && APP.lectura.prov.ok) { toast('Completá o cancelá la lectura en pantalla antes de leer otro código.', 'warn'); return; }
+  bloquear('Leyendo el código de la foto…');
+  decodificarFoto(file).then(function (texto) {
+    desbloquear();
+    APP.ultimaLectura = { qr: '', t: 0 };
+    procesarQR(texto, false);
+  }, function (e) {
+    desbloquear(); beep(false);
+    renderError('No se pudo leer el QR de la foto', ((e && e.message) || 'No se encontró un código QR.') +
+      ' Sacá la foto más cerca, con buena luz, sin reflejos y con el código completo dentro de la imagen.', '');
+  });
+}
+
+function alternarCamara() {
+  if (APP.camaraActiva) { try { localStorage.setItem(CLAVE_CAMARA, '0'); } catch (e) {} detenerCamara(); }
+  else iniciarCamara();
+}
+function iniciarCamara(idCam) {
+  if (typeof Html5Qrcode === 'undefined') { toast('No se pudo cargar la librería de lectura QR. Verificá la conexión.', 'error'); return; }
+  $('lectorCamara').classList.remove('hidden');
+  if (!APP.camara) APP.camara = new Html5Qrcode('lectorCamara', { verbose: false,
+    formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE, Html5QrcodeSupportedFormats.DATA_MATRIX, Html5QrcodeSupportedFormats.CODE_128] });
+  var fuente = idCam ? { deviceId: { exact: idCam } } : { facingMode: 'environment' };
+  APP.camara.start(fuente, { fps: 12, qrbox: function (w, h) { var m = Math.floor(Math.min(w, h) * 0.75); return { width: m, height: m }; } },
+    function (texto) { if (!APP.camaraPausada) procesarQR(texto, true); }, function () {})
+    .then(function () {
+      APP.camaraActiva = true; APP.camaraPausada = false;
+      try { localStorage.setItem(CLAVE_CAMARA, '1'); } catch (e) {}   // la próxima vez se abre sola
+      $('btnCamara').textContent = '⏹ Detener cámara';
+      Html5Qrcode.getCameras().then(function (cams) {
+        if (cams && cams.length > 1) {
+          var s = $('selCamara');
+          s.innerHTML = cams.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.label || c.id) + '</option>'; }).join('');
+          s.classList.remove('hidden');
+        }
+      }).catch(function () {});
+    })
+    .catch(function (err) {
+      $('lectorCamara').classList.add('hidden');
+      console.warn(err);
+      camaraNoDisponible(err);
+    });
+}
+function pausarCamara() { if (APP.camaraActiva && !APP.camaraPausada) { try { APP.camara.pause(true); } catch (e) {} APP.camaraPausada = true; } }
+function reanudarCamara() { if (APP.camaraActiva && APP.camaraPausada) { try { APP.camara.resume(); } catch (e) {} APP.camaraPausada = false; } }
+function detenerCamara() {
+  if (APP.camara && APP.camaraActiva) { APP.camara.stop().catch(function () {}); }
+  APP.camaraActiva = false; APP.camaraPausada = false;
+  $('lectorCamara').classList.add('hidden'); $('selCamara').classList.add('hidden');
+  $('btnCamara').textContent = MODO_EXTERNO ? '🎥 Abrir cámara' : '🎥 Cámara en vivo';
+}
+
+/* =====================================================================
+ *  PENDIENTES DE FIRMA (SUPERVISOR / CALIDAD)
+ * ===================================================================== */
+function contarPendientes() {
+  llamar('obtenerPendientes', [APP.token], function (l) {
+    var n = (l || []).length, b = $('contPend');
+    b.textContent = n; b.classList.toggle('hidden', n === 0);
+  }, function () {});
+}
+function abrirPendientes() {
+  marcarTab('pendientes'); APP.vistaPrevia = 'pendientes';
+  mostrar('vistaPendientes');
+  $('pendLista').innerHTML = '<div class="empty">Cargando…</div>';
+  llamar('obtenerPendientes', [APP.token], function (lista) {
+    var b = $('contPend'); b.textContent = lista.length; b.classList.toggle('hidden', lista.length === 0);
+    $('pendLista').innerHTML = lista.length ? lista.map(itemLista).join('') : '<div class="empty">No tenés controles pendientes de firma. 👍</div>';
+    enlazarLista($('pendLista'));
+  }, function (msg) { $('pendLista').innerHTML = '<div class="alert alert-error">' + esc(msg) + '</div>'; });
+}
+function itemLista(h) {
+  return '<div class="hist-item" data-id="' + esc(h.idControl) + '"><div class="meta"><b>' + esc(h.fecha) + '</b> · ' + esc(h.turno) + ' · ' + esc(h.sector) +
+    ' · <span class="mono">' + esc(h.idControl) + '</span> <span class="st ' + claseEstado(h.estado) + '">' + esc(h.estado || '—') + '</span><br>' +
+    '<span class="tiny">' + esc(h.items) + ' ítems · ' + esc(h.totalUnidades) + ' u. · Responsable: ' + esc(h.responsable) +
+    (h.supervisor ? ' · Supervisor: ' + esc(h.supervisor) : '') + (h.calidad ? ' · Calidad: ' + esc(h.calidad) : '') + '</span><br>' +
+    '<span class="tiny">' + esc(h.proveedores) + '</span></div><div class="row-actions"><button class="btn btn-secondary btn-sm">Ver</button></div></div>';
+}
+function enlazarLista(cont) {
+  cont.querySelectorAll('.hist-item').forEach(function (el) { el.onclick = function () { abrirDetalle(el.getAttribute('data-id')); }; });
+}
+
+/* =====================================================================
+ *  CONSULTA (libre)
+ * ===================================================================== */
+var HIST = [];
+function abrirConsulta() {
+  marcarTab('consulta'); APP.vistaPrevia = 'consulta';
+  mostrar('vistaConsulta');
+  $('histLista').innerHTML = '<div class="empty">Cargando…</div>';
+  llamar('obtenerHistorial', [300], function (lista) { HIST = lista || []; renderHistorial(); },
+    function (msg) { $('histLista').innerHTML = '<div class="alert alert-error">' + esc(msg) + '</div>'; });
+}
+function renderHistorial() {
+  var f = norm($('filtroHist').value), est = $('filtroEstado').value;
+  var lista = HIST.filter(function (h) {
+    return (!est || h.estado === est) && (!f || norm([h.idControl, h.fecha, h.sector, h.turno, h.usuario, h.responsable, h.proveedores, h.supervisor, h.calidad].join(' ')).indexOf(f) !== -1);
+  });
+  $('histLista').innerHTML = lista.length ? lista.map(itemLista).join('') : '<div class="empty">No hay controles para mostrar.</div>';
+  enlazarLista($('histLista'));
+}
+
+/* =====================================================================
+ *  DETALLE + FIRMAS
+ * ===================================================================== */
+function abrirDetalle(id) {
+  bloquear('Cargando control…');
+  llamar('obtenerDetalleControl', [id, APP.token], function (d) { desbloquear(); renderDetalle(d); },
+    function (msg) { desbloquear(); toast(msg, 'error'); });
+}
+function cajaFirma(titulo, f, pendienteTxt) {
+  if (!f) return '<div class="fbox"><div class="ftit">' + titulo + '</div><div class="fimg vacia">' + esc(pendienteTxt) + '</div></div>';
+  var rech = f.accion === 'RECHAZO';
+  return '<div class="fbox' + (rech ? ' rech' : '') + '"><div class="ftit">' + titulo + '</div>' +
+    (f.imagen ? '<img class="fimg" src="' + esc(f.imagen) + '" alt="firma">' : '<div class="fimg vacia">✔ Firmado</div>') +
+    '<div class="fnom">' + esc(f.nombre) + '</div><div class="tiny">' + esc(f.email) + '<br>' + esc(f.fecha) + (rech ? '<br><b>RECHAZÓ</b>: ' + esc(f.comentario) : (f.comentario ? '<br>' + esc(f.comentario) : '')) + '</div></div>';
+}
+function renderDetalle(d) {
+  APP.detalle = d;
+  var E = EST();
+  $('detId').textContent = d.idControl;
+  var filas = d.items.map(function (it, i) {
+    return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(it.descripcion) + '</b><br><span class="tiny mono">' + esc(it.qr) + '</span></td>' +
+      '<td>' + esc(it.proveedor) + '<br><span class="tiny">' + esc(it.idProveedor || 'SIN ID') + '</span></td>' +
+      '<td>' + esc(it.loteProveedor || '—') + '<br><span class="tiny">' + esc(it.fechaIngreso || '') + '</span></td>' +
+      '<td class="num"><b>' + fmtNum(it.cantidad) + '</b></td></tr>';
+  }).join('');
+  var f = d.firmas || {};
+  $('detCuerpo').innerHTML =
+    '<div class="chips" style="margin-bottom:10px"><span class="st ' + claseEstado(d.estado) + '">' + esc(d.estado) + '</span>' +
+    '<span class="chip">📅 <b>' + esc(d.fecha) + '</b></span><span class="chip">Turno: <b>' + esc(d.turno) + '</b></span>' +
+    '<span class="chip">Sector: <b>' + esc(d.sector) + '</b></span><span class="chip">Inicio ' + esc(d.horaInicio) + ' · Confirmado ' + esc(d.confirmacion) + '</span></div>' +
+    (d.motivoRechazo ? '<div class="alert alert-error"><b>Motivo de rechazo:</b> ' + esc(d.motivoRechazo) + '</div>' : '') +
+    '<div class="table-wrap"><table class="items"><thead><tr><th>#</th><th>Insumo</th><th>Proveedor</th><th>Lote</th><th class="num">Cant.</th></tr></thead><tbody>' + filas +
+    '</tbody></table></div><div class="total">Total unidades: <b>' + fmtNum(d.totalUnidades) + '</b></div>' +
+    (d.observaciones ? '<div class="alert alert-warn"><b>Observaciones:</b> ' + esc(d.observaciones) + '</div>' : '') +
+    '<h3 style="margin-top:14px">Firmas</h3><div class="firmas-grid">' +
+      cajaFirma('Responsable del control', f.RESPONSABLE, 'Pendiente') +
+      cajaFirma('Jefe / Supervisor del sector', f.SUPERVISOR, d.estado === E.PEND_SUPERVISOR ? 'Pendiente' : '—') +
+      cajaFirma('Verificación Calidad', f.CALIDAD, d.estado === E.PEND_CALIDAD ? 'Pendiente' : '—') +
+    '</div>';
+
+  var acc = '';
+  var rol = null;
+  if (d.estado === E.PEND_SUPERVISOR && tiene('SUPERVISOR') && (!APP.usuario.sectores.length || APP.usuario.sectores.indexOf(String(d.sector).toUpperCase()) !== -1)) rol = 'SUPERVISOR';
+  if (d.estado === E.PEND_CALIDAD && tiene('CALIDAD')) rol = 'CALIDAD';
+  if (rol) {
+    acc = '<div class="sign-panel"><h3>' + (rol === 'SUPERVISOR' ? 'Firma del Jefe / Supervisor del sector' : 'Verificación de Calidad') + '</h3>' +
+      '<p class="small">Firmante: <b>' + esc(APP.usuario.nombre) + '</b> (' + esc(APP.usuario.email) + ')</p>' +
+      '<div id="padDet"></div><div class="field"><label for="txtComentario">Comentario (obligatorio si rechaza)</label>' +
+      '<textarea id="txtComentario" rows="2" maxlength="500"></textarea></div><div id="errDet" class="alert alert-error hidden"></div>' +
+      '<div class="btn-row"><button class="btn btn-ghost btn-lg" id="btnRechazar">Rechazar</button>' +
+      '<button class="btn btn-primary btn-lg" id="btnFirmar">' + (rol === 'SUPERVISOR' ? '✍ Firmar' : '✔ Verificar y emitir informe') + '</button></div></div>';
+  }
+  if (d.estado === E.VERIFICADO) acc += '<div class="btn-row"><button class="btn btn-primary btn-lg" id="btnInforme">⬇ Descargar informe FR01</button>' +
+    (d.informe ? '<a class="btn btn-secondary btn-lg" target="_blank" href="' + esc(d.informe) + '">Ver copia en Drive</a>' : '') + '</div>';
+  else if (!rol) acc += '<p class="muted small center">El informe FR01 estará disponible cuando el control esté VERIFICADO por Calidad.</p>';
+  $('detAcciones').innerHTML = acc;
+  mostrar('vistaDetalle');
+
+  if (rol) {
+    var pad = crearPadFirma($('padDet'));
+    function enviar(accion) {
+      var com = $('txtComentario').value.trim(), e = $('errDet');
+      if (pad.vacio()) { e.textContent = 'Firmá en el recuadro.'; e.classList.remove('hidden'); return; }
+      if (accion === 'RECHAZAR' && !com) { e.textContent = 'Indicá el motivo del rechazo en el comentario.'; e.classList.remove('hidden'); return; }
+      var txt = accion === 'RECHAZAR' ? '¿Rechazar el control? Quedará en estado RECHAZADO.' :
+        (rol === 'SUPERVISOR' ? '¿Firmar el control como supervisor del sector?' : '¿Verificar el control? Se emitirá el informe FR01.');
+      modal('Confirmar', '<p>' + txt + '</p>', [{ texto: 'Cancelar' }, { texto: 'Confirmar', clase: accion === 'RECHAZAR' ? 'btn-danger' : 'btn-primary', accion: function () {
+        bloquear('Registrando firma…');
+        llamar('firmarControl', [APP.token, d.idControl, rol, accion, pad.imagen(), com], function (res) {
+          desbloquear(); beep(true);
+          toast(accion === 'RECHAZAR' ? 'Control rechazado' : (rol === 'CALIDAD' ? '✔ Control verificado' : '✔ Firma registrada'), accion === 'RECHAZAR' ? 'warn' : 'ok');
+          contarPendientes();
+          renderDetalle(res);
+          if (res.estado === E.VERIFICADO) {
+            var a = descargarInforme(res);
+            llamar('guardarInformeEnDrive', [APP.token, res.idControl, a.nombre, a.html], function (r) {
+              if (r && r.guardado) toast('Copia del informe guardada en Drive', 'ok');
+            }, function () {});
+          }
+        }, function (msg) { desbloquear(); beep(false); e.textContent = msg; e.classList.remove('hidden'); });
+      } }]);
+    }
+    $('btnFirmar').onclick = function () { enviar('FIRMAR'); };
+    $('btnRechazar').onclick = function () { enviar('RECHAZAR'); };
+  }
+  if ($('btnInforme')) $('btnInforme').onclick = function () { descargarInforme(d); };
+}
+
+function descargarInforme(datos) {
+  var html = construirInforme(datos);
+  var nombre = nombreInforme(datos);
+  try {
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = nombre;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+  } catch (e) {
+    var w = window.open('', '_blank');
+    if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+  }
+  return { html: html, nombre: nombre };
+}
+
+/* ---------------- lector externo (modo teclado) ---------------- */
+var bufLector = '', tLector = 0;
+document.addEventListener('keydown', function (e) {
+  if ($('vistaControl').classList.contains('hidden') || !$('modal').classList.contains('hidden')) return;
+  var tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  var ahora = Date.now();
+  if (ahora - tLector > 80) bufLector = '';
+  tLector = ahora;
+  if (e.key === 'Enter') { if (bufLector.length >= 4) { e.preventDefault(); procesarQR(bufLector); } bufLector = ''; return; }
+  if (e.key.length === 1) bufLector += e.key;
+});
+
+/* ---------------- eventos ---------------- */
+function enlazarEventos() {
+  $('btnIngresar').onclick = abrirIngreso;
+  $('btnSalir').onclick = salir;
+  $('btnPedirCodigo').onclick = pedirCodigo;
+  $('inEmail').addEventListener('keydown', function (e) { if (e.key === 'Enter') pedirCodigo(); });
+  $('inPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') pedirCodigo(); });
+  $('btnValidarCodigo').onclick = function () { validarIngreso(); };
+  $('inCodigo').addEventListener('keydown', function (e) { if (e.key === 'Enter') validarIngreso(); });
+  $('btnOtroCorreo').onclick = function () { $('paso2').classList.add('hidden'); $('paso1').classList.remove('hidden'); $('errIngreso').classList.add('hidden'); };
+  $('btnReenviar').onclick = pedirCodigo;
+
+  $('selTurno').onchange = validarInicio;
+  $('selSector').onchange = validarInicio;
+  $('btnIniciar').onclick = iniciarControl;
+  $('qrInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === 'Tab') { if (this.value.trim()) { e.preventDefault(); procesarQR(this.value); } }
+  });
+  $('btnBuscar').onclick = function () { procesarQR($('qrInput').value); };
+  $('btnCamara').onclick = alternarCamara;
+  $('inFoto').addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; leerFoto(f); });
+  $('selCamara').onchange = function () {
+    var id = this.value;
+    if (APP.camara && APP.camaraActiva) APP.camara.stop().then(function () { APP.camaraActiva = false; iniciarCamara(id); });
+  };
+  $('txtObs').addEventListener('input', function () { if (APP.control) { APP.control.observaciones = this.value; guardarLocal(); } });
+  $('btnConfirmar').onclick = confirmarControl;
+  $('btnCancelarControl').onclick = function () {
+    modal('Cancelar control', '<p>Se descartarán los ' + APP.control.items.length + ' insumo(s) leídos. No se guardará nada.</p>', [
+      { texto: 'Volver' },
+      { texto: 'Descartar control', clase: 'btn-danger', accion: function () { detenerCamara(); borrarLocal(); APP.control = null; limpiarResultado(); prepararInicio(); mostrar('vistaInicio'); } }
+    ]);
+  };
+  $('btnNuevo').onclick = function () { APP.control = null; prepararInicio(); mostrar('vistaInicio'); };
+  $('btnRefrescarHist').onclick = abrirConsulta;
+  $('btnRefrescarPend').onclick = abrirPendientes;
+  $('filtroHist').addEventListener('input', renderHistorial);
+  $('filtroEstado').addEventListener('change', renderHistorial);
+  $('btnVolverDetalle').onclick = function () { if (APP.vistaPrevia === 'pendientes') abrirPendientes(); else abrirConsulta(); };
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.onclick = function () {
+      var v = t.getAttribute('data-view');
+      if (v !== 'registro') detenerCamara();
+      if (v === 'registro') abrirRegistro(); else if (v === 'pendientes') abrirPendientes(); else abrirConsulta();
+    };
+  });
+  window.addEventListener('beforeunload', function (e) {
+    if (APP.control && APP.control.items && APP.control.items.length) { e.preventDefault(); e.returnValue = ''; }
+  });
+}
+</script>
+
+</body>
+</html>
